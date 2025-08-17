@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Word Wizards: Which One Doesn't Belong?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff; /* Light blue background */
+        }
+        .title-font {
+            font-family: 'Kalam', cursive;
+        }
+        .image-container {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .image-container:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .feedback-box {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-6 md:p-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-6">
+            <h1 class="title-font text-4xl md:text-5xl font-bold text-sky-600">Weekly Word Wizards</h1>
+            <p class="text-slate-500 text-lg mt-2">Which one doesn't belong? Click on the image to find out!</p>
+        </header>
+
+        <!-- Week Title -->
+        <div id="week-title" class="text-center text-2xl font-bold text-slate-700 mb-6"></div>
+
+        <!-- Image Grid -->
+        <div id="image-grid" class="grid grid-cols-2 gap-4 md:gap-6 mb-6">
+            <!-- Images will be dynamically inserted here -->
+        </div>
+
+        <!-- Feedback Section -->
+        <div id="feedback-container" class="min-h-[100px] flex items-center justify-center">
+             <div id="feedback-box" class="feedback-box w-full p-4 rounded-lg text-center text-lg font-semibold hidden">
+                <!-- Feedback message will appear here -->
+             </div>
+        </div>
+       
+
+        <!-- Navigation -->
+        <div class="flex justify-between items-center mt-6">
+            <button id="prev-week" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-4 rounded-lg transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed">
+                &larr; Previous
+            </button>
+            <span id="week-indicator" class="text-slate-600 font-semibold"></span>
+            <button id="next-week" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-4 rounded-lg transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed">
+                Next &rarr;
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const weeklyPuzzles = [
+            // September
+            {
+                week: 1,
+                title: "Homophones",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/a7f3d0/333?text=A+Juicy+Pear", alt: "A green pear" },
+                    { id: 2, src: "https://placehold.co/400x400/a7f3d0/333?text=A+Pair+of+Socks", alt: "A pair of socks" },
+                    { id: 3, src: "https://placehold.co/400x400/a7f3d0/333?text=Paring+an+Apple", alt: "Someone peeling an apple" },
+                    { id: 4, src: "https://placehold.co/400x400/fecaca/333?text=A+Red+Apple", alt: "A red apple" }
+                ],
+                correctAnswerId: 4,
+                explanation: "The apple doesn't belong! The other three pictures show things that sound the same but are spelled differently: a **pear** (fruit), a **pair** (two of something), and to **pare** (to peel)."
+            },
+            {
+                week: 2,
+                title: "Prefix 'un-'",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/bae6fd/333?text=Untied+Shoes", alt: "Untied shoelaces" },
+                    { id: 2, src: "https://placehold.co/400x400/bae6fd/333?text=Unlocked+Gate", alt: "An unlocked gate" },
+                    { id: 3, src: "https://placehold.co/400x400/fecaca/333?text=An+Uncle", alt: "A friendly uncle" },
+                    { id: 4, src: "https://placehold.co/400x400/bae6fd/333?text=Unhappy+Face", alt: "An unhappy emoji" }
+                ],
+                correctAnswerId: 3,
+                explanation: "The uncle doesn't belong! In 'untied,' 'unlocked,' and 'unhappy,' the prefix **'un-'** means 'not' or 'the opposite of.' The 'un' in 'uncle' is just part of the word!"
+            },
+            {
+                week: 3,
+                title: "Onomatopoeia",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/fde68a/333?text=A+Bee+Buzzing", alt: "A bee buzzing" },
+                    { id: 2, src: "https://placehold.co/400x400/fde68a/333?text=A+Bubble+Pop", alt: "A bubble popping" },
+                    { id: 3, src: "https://placehold.co/400x400/fecaca/333?text=A+Person+Singing", alt: "A person singing into a microphone" },
+                    { id: 4, src: "https://placehold.co/400x400/fde68a/333?text=A+Cat+Hissing", alt: "A cat hissing" }
+                ],
+                correctAnswerId: 3,
+                explanation: "The singer doesn't belong! **Buzz**, **pop**, and **hiss** are examples of onomatopoeia—words that imitate the sound they describe. While singing makes a sound, the word 'sing' itself doesn't imitate it."
+            },
+            {
+                week: 4,
+                title: "Root Word 'port'",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/d8b4fe/333?text=Exporting+Goods", alt: "Boxes being loaded onto a ship for export" },
+                    { id: 2, src: "https://placehold.co/400x400/fecaca/333?text=A+Pork+Chop", alt: "A cooked pork chop" },
+                    { id: 3, src: "https://placehold.co/400x400/d8b4fe/333?text=A+Reporter", alt: "A news reporter with a microphone" },
+                    { id: 4, src: "https://placehold.co/400x400/d8b4fe/333?text=A+Portable+Radio", alt: "A portable radio with a handle" }
+                ],
+                correctAnswerId: 2,
+                explanation: "The pork chop doesn't belong! The other images relate to the Latin root word **'port,'** which means 'to carry.' You ex**port** goods (carry out), a re**port**er carries news, and a radio is **port**able (able to be carried)."
+            },
+            // October
+            {
+                week: 5,
+                title: "Suffix '-ful'",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/6ee7b7/333?text=A+Colorful+Parrot", alt: "A colorful parrot" },
+                    { id: 2, src: "https://placehold.co/400x400/6ee7b7/333?text=A+Playful+Kitten", alt: "A playful kitten" },
+                    { id: 3, src: "https://placehold.co/400x400/6ee7b7/333?text=A+Hopeful+Person", alt: "A person looking up hopefully" },
+                    { id: 4, src: "https://placehold.co/400x400/fecaca/333?text=A+Spoonful+of+Sugar", alt: "A spoonful of sugar" }
+                ],
+                correctAnswerId: 4,
+                explanation: "The spoonful of sugar doesn't belong! In 'colorful,' 'playful,' and 'hopeful,' the suffix **'-ful'** means 'full of' that quality. A 'spoonful' is a measurement, not a quality."
+            },
+            {
+                week: 6,
+                title: "Personification",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/93c5fd/333?text=The+Wind+Whispered", alt: "Leaves blowing in the wind" },
+                    { id: 2, src: "https://placehold.co/400x400/93c5fd/333?text=The+Sun+Smiled", alt: "A smiling sun cartoon" },
+                    { id: 3, src: "https://placehold.co/400x400/fecaca/333?text=The+Car+Drove+Fast", alt: "A car speeding on a road" },
+                    { id: 4, src: "https://placehold.co/400x400/93c5fd/333?text=The+Old+House+Groaned", alt: "An old, spooky house" }
+                ],
+                correctAnswerId: 3,
+                explanation: "The fast car doesn't belong! The other images show **personification**, which gives human actions or feelings to objects. Wind can't really whisper, the sun can't smile, and a house can't groan."
+            },
+            {
+                week: 7,
+                title: "Root Word 'spect'",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/c4b5fd/333?text=A+Detective+Inspects", alt: "A detective with a magnifying glass" },
+                    { id: 2, src: "https://placehold.co/400x400/c4b5fd/333?text=Spectators+at+a+Game", alt: "A crowd watching a sports game" },
+                    { id: 3, src: "https://placehold.co/400x400/c4b5fd/333?text=Wearing+Spectacles", alt: "A person wearing glasses" },
+                    { id: 4, src: "https://placehold.co/400x400/fecaca/333?text=Showing+Respect", alt: "Two people shaking hands respectfully" }
+                ],
+                correctAnswerId: 4,
+                explanation: "Showing respect doesn't belong! The other images relate to the Latin root word **'spect,'** which means 'to look.' A detective in**spect**s (looks into), **spect**ators watch, and **spect**acles help you look."
+            },
+            {
+                week: 8,
+                title: "Idioms",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/fdba74/333?text=It's+Raining+Cats+and+Dogs", alt: "Cats and dogs falling from the sky" },
+                    { id: 2, src: "https://placehold.co/400x400/fdba74/333?text=A+Piece+of+Cake", alt: "A literal slice of cake on a plate" },
+                    { id: 3, src: "https://placehold.co/400x400/fecaca/333?text=A+Dog+on+a+Leash", alt: "A person walking a dog" },
+                    { id: 4, src: "https://placehold.co/400x400/fdba74/333?text=Spill+the+Beans", alt: "A can of beans spilling" }
+                ],
+                correctAnswerId: 3,
+                explanation: "The dog on a leash doesn't belong! The other images show **idioms**, which are phrases where the words together have a different meaning from their literal definitions. 'Raining cats and dogs' means it's raining hard, and 'a piece of cake' means something is very easy."
+            },
+            // November
+            {
+                week: 9,
+                title: "Prefix 're-'",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/818cf8/333?text=Rebuilding+a+Wall", alt: "Someone rebuilding a brick wall" },
+                    { id: 2, src: "https://placehold.co/400x400/818cf8/333?text=Repainting+a+Fence", alt: "Someone painting a fence a new color" },
+                    { id: 3, src: "https://placehold.co/400x400/fecaca/333?text=Reading+a+Book", alt: "A person reading a book" },
+                    { id: 4, src: "https://placehold.co/400x400/818cf8/333?text=Returning+a+Book", alt: "Someone returning a book to a library" }
+                ],
+                correctAnswerId: 3,
+                explanation: "Reading a book doesn't belong! In 'rebuilding,' 'repainting,' and 'returning,' the prefix **'re-'** means 'again' or 'back.' The 're' in 'reading' is just part of the word!"
+            },
+            {
+                week: 10,
+                title: "Alliteration",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/a5b4fc/333?text=Seven+Silly+Snakes", alt: "Seven cartoon snakes" },
+                    { id: 2, src: "https://placehold.co/400x400/a5b4fc/333?text=Peter+Piper+Picked+Peppers", alt: "A person picking peppers" },
+                    { id: 3, src: "https://placehold.co/400x400/fecaca/333?text=A+Brown+Bear+Eating", alt: "A brown bear eating berries" },
+                    { id: 4, src: "https://placehold.co/400x400/a5b4fc/333?text=A+Lazy+Leaping+Lizard", alt: "A lizard leaping" }
+                ],
+                correctAnswerId: 3,
+                explanation: "The brown bear doesn't belong! The other images represent **alliteration**, which is when words that start with the same sound are used close together, like in a tongue twister."
+            },
+            {
+                week: 11,
+                title: "Root Word 'aud'",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/f0abfc/333?text=An+Audience+Clapping", alt: "An audience in a theater" },
+                    { id: 2, src: "https://placehold.co/400x400/fecaca/333?text=A+Car+Audio+System", alt: "A car stereo system" },
+                    { id: 3, src: "https://placehold.co/400x400/f0abfc/333?text=An+Auditorium", alt: "An empty auditorium" },
+                    { id: 4, src: "https://placehold.co/400x400/f0abfc/333?text=An+Audible+Whisper", alt: "Someone whispering so you can hear" }
+                ],
+                correctAnswerId: 2,
+                explanation: "The car audio system doesn't belong! The other images relate to the Latin root word **'aud,'** which means 'to hear.' An **aud**ience listens, an **aud**itorium is for hearing performances, and an **aud**ible sound can be heard."
+            },
+            {
+                week: 12,
+                title: "Similes",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/f9a8d4/333?text=As+Busy+as+a+Bee", alt: "A bee flying around flowers" },
+                    { id: 2, src: "https://placehold.co/400x400/f9a8d4/333?text=As+Sly+as+a+Fox", alt: "A sly-looking fox" },
+                    { id: 3, src: "https://placehold.co/400x400/f9a8d4/333?text=As+Strong+as+an+Ox", alt: "A strong ox" },
+                    { id: 4, src: "https://placehold.co/400x400/fecaca/333?text=He+is+a+Fast+Runner", alt: "A person running very fast" }
+                ],
+                correctAnswerId: 4,
+                explanation: "The fast runner doesn't belong! The other images represent **similes**, which compare two different things using the words 'like' or 'as' to make a description more vivid."
+            },
+             // December
+            {
+                week: 13,
+                title: "Suffix '-less'",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/5eead4/333?text=A+Fearless+Knight", alt: "A knight facing a dragon" },
+                    { id: 2, src: "https://placehold.co/400x400/5eead4/333?text=A+Homeless+Person", alt: "A person sitting on a bench with their belongings" },
+                    { id: 3, src: "https://placehold.co/400x400/fecaca/333?text=A+Priest+to+Bless", alt: "A priest blessing someone" },
+                    { id: 4, src: "https://placehold.co/400x400/5eead4/333?text=A+Careless+Spill", alt: "Someone spilling a drink" }
+                ],
+                correctAnswerId: 3,
+                explanation: "The priest doesn't belong! In 'fearless,' 'homeless,' and 'careless,' the suffix **'-less'** means 'without.' The 'less' in 'bless' is just part of the word."
+            },
+            {
+                week: 14,
+                title: "Metaphors",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/7dd3fc/333?text=He+is+a+Shining+Star", alt: "A person on stage with a spotlight" },
+                    { id: 2, src: "https://placehold.co/400x400/7dd3fc/333?text=The+World+is+a+Stage", alt: "A globe on a theater stage" },
+                    { id: 3, src: "https://placehold.co/400x400/7dd3fc/333?text=She+is+a+Night+Owl", alt: "A person reading a book late at night" },
+                    { id: 4, src: "https://placehold.co/400x400/fecaca/333?text=The+Owl+is+in+the+Tree", alt: "An owl sitting in a tree" }
+                ],
+                correctAnswerId: 4,
+                explanation: "The real owl doesn't belong! The other images represent **metaphors**, which compare two things by saying one thing *is* another. It's a direct comparison without using 'like' or 'as'."
+            },
+            {
+                week: 15,
+                title: "Root Word 'scrib/script'",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/a78bfa/333?text=Scribbling+on+Paper", alt: "A child scribbling with crayons" },
+                    { id: 2, src: "https://placehold.co/400x400/a78bfa/333?text=Describing+a+Scene", alt: "A person pointing and describing something" },
+                    { id: 3, src: "https://placehold.co/400x400/a78bfa/333?text=An+Ancient+Manuscript", alt: "An old scroll with writing" },
+                    { id: 4, src: "https://placehold.co/400x400/fecaca/333?text=Scrubbing+the+Floor", alt: "A person scrubbing a floor" }
+                ],
+                correctAnswerId: 4,
+                explanation: "Scrubbing the floor doesn't belong! The other images relate to the Latin root word **'scrib'** or **'script,'** which means 'to write.' You **scrib**ble, de**scrib**e, and read a manu**script**."
+            },
+            {
+                week: 16,
+                title: "Hyperbole",
+                images: [
+                    { id: 1, src: "https://placehold.co/400x400/f472b6/333?text=This+Bag+Weighs+a+Ton", alt: "A person struggling to lift a small bag" },
+                    { id: 2, src: "https://placehold.co/400x400/fecaca/333?text=I+am+Very+Hungry", alt: "A person with a rumbling stomach" },
+                    { id: 3, src: "https://placehold.co/400x400/f472b6/333?text=I've+Told+You+a+Million+Times", alt: "A parent talking to a child with a speech bubble saying '...a million times!'" },
+                    { id: 4, src: "https://placehold.co/400x400/f472b6/333?text=I'm+So+Tired+I+Could+Sleep+for+a+Year", alt: "A person sleeping with a calendar showing a year passing" }
+                ],
+                correctAnswerId: 2,
+                explanation: "The very hungry person doesn't belong! The other images represent **hyperbole**, which is a huge exaggeration used to make a point. You can't really sleep for a year, and a bag doesn't actually weigh a ton!"
+            }
+        ];
+
+        let currentWeekIndex = 0;
+
+        const weekTitleEl = document.getElementById('week-title');
+        const imageGridEl = document.getElementById('image-grid');
+        const feedbackBoxEl = document.getElementById('feedback-box');
+        const prevWeekBtn = document.getElementById('prev-week');
+        const nextWeekBtn = document.getElementById('next-week');
+        const weekIndicatorEl = document.getElementById('week-indicator');
+
+        function loadPuzzle(weekIndex) {
+            const puzzle = weeklyPuzzles[weekIndex];
+            
+            // Set title and indicator
+            weekTitleEl.textContent = `Week ${puzzle.week}: ${puzzle.title}`;
+            weekIndicatorEl.textContent = `Week ${puzzle.week} of ${weeklyPuzzles.length}`;
+
+            // Clear previous content
+            imageGridEl.innerHTML = '';
+            feedbackBoxEl.innerHTML = '';
+            feedbackBoxEl.classList.add('hidden');
+            feedbackBoxEl.classList.remove('bg-green-200', 'text-green-800', 'bg-red-200', 'text-red-800');
+
+            // Populate image grid
+            puzzle.images.forEach(image => {
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'image-container aspect-square bg-slate-200 rounded-xl overflow-hidden';
+                imgContainer.innerHTML = `<img src="${image.src}" alt="${image.alt}" class="w-full h-full object-cover">`;
+                imgContainer.addEventListener('click', () => handleImageClick(image.id, puzzle));
+                imageGridEl.appendChild(imgContainer);
+            });
+
+            // Update navigation buttons
+            prevWeekBtn.disabled = weekIndex === 0;
+            nextWeekBtn.disabled = weekIndex === weeklyPuzzles.length - 1;
+        }
+
+        function handleImageClick(selectedId, puzzle) {
+            feedbackBoxEl.classList.remove('hidden');
+            if (selectedId === puzzle.correctAnswerId) {
+                feedbackBoxEl.innerHTML = `<strong>Correct!</strong> ${puzzle.explanation}`;
+                feedbackBoxEl.className = 'feedback-box w-full p-4 rounded-lg text-center text-lg bg-green-200 text-green-800';
+            } else {
+                feedbackBoxEl.textContent = "That's a clever guess, but not quite! Try again.";
+                feedbackBoxEl.className = 'feedback-box w-full p-4 rounded-lg text-center text-lg bg-red-200 text-red-800';
+            }
+        }
+
+        prevWeekBtn.addEventListener('click', () => {
+            if (currentWeekIndex > 0) {
+                currentWeekIndex--;
+                loadPuzzle(currentWeekIndex);
+            }
+        });
+
+        nextWeekBtn.addEventListener('click', () => {
+            if (currentWeekIndex < weeklyPuzzles.length - 1) {
+                currentWeekIndex++;
+                loadPuzzle(currentWeekIndex);
+            }
+        });
+
+        // Initial load
+        loadPuzzle(currentWeekIndex);
+    </script>
+</body>
+</html>
